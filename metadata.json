@@ -1,0 +1,5 @@
+{
+  "name": "HackLens",
+  "description": "An AI-powered hackathon project ideator that analyzes specific hackathons, extracts key details, and generates winning-pattern-based project ideas tailored to your chosen tracks.",
+  "requestFramePermissions": []
+}
