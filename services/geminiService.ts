@@ -1,8 +1,13 @@
-
 import { GoogleGenAI, Type, Modality } from "@google/genai";
-import { HackathonInfo, ProjectIdea, IdeasResponse, IdeaEvaluation } from "../types";
+import { HackathonInfo, ProjectIdea, IdeasResponse, IdeaEvaluation } from "../types.ts";
 
-const getAI = () => new GoogleGenAI({ apiKey: process.env.API_KEY });
+const getAI = () => {
+  const apiKey = process.env.API_KEY;
+  if (!apiKey) {
+    console.warn("API_KEY is missing from process.env. Ensure it is configured in your environment.");
+  }
+  return new GoogleGenAI({ apiKey: apiKey || '' });
+};
 
 // Audio Helper Functions
 function decodeBase64(base64: string) {

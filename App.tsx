@@ -1,16 +1,14 @@
-
 import React, { useState, useRef, useEffect } from 'react';
-import Layout from './components/Layout';
-import ChatBot from './components/ChatBot';
-import { AppStep, HackathonInfo, ProjectIdea, IdeaEvaluation, IdeasResponse } from './types';
+import Layout from './components/Layout.tsx';
+import ChatBot from './components/ChatBot.tsx';
+import { AppStep, HackathonInfo, ProjectIdea, IdeaEvaluation, IdeasResponse } from './types.ts';
 import { 
   extractHackathonData, 
   generateHackathonIdeas, 
-  getQuickTip, 
   evaluateUserIdea,
   generateProjectVisual,
   generateProjectPitch 
-} from './services/geminiService';
+} from './services/geminiService.ts';
 
 const App: React.FC = () => {
   const [step, setStep] = useState<AppStep>(AppStep.INPUT);
@@ -23,15 +21,18 @@ const App: React.FC = () => {
   const [inspirationSources, setInspirationSources] = useState<string[]>([]);
   const [userEvaluation, setUserEvaluation] = useState<IdeaEvaluation | null>(null);
   const [loadingMsg, setLoadingMsg] = useState('');
-  const [quickTip, setQuickTip] = useState('');
-
-  const howItWorksRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const savedHackathon = localStorage.getItem('hacklens_current_hackathon');
-    const savedStep = localStorage.getItem('hacklens_current_step');
-    if (savedHackathon) setHackathon(JSON.parse(savedHackathon));
-    if (savedStep) setStep(savedStep as AppStep);
+    try {
+      const savedHackathon = localStorage.getItem('hacklens_current_hackathon');
+      const savedStep = localStorage.getItem('hacklens_current_step');
+      if (savedHackathon) setHackathon(JSON.parse(savedHackathon));
+      if (savedStep && Object.values(AppStep).includes(savedStep as AppStep)) {
+        setStep(savedStep as AppStep);
+      }
+    } catch (e) {
+      console.error("Error loading state from localStorage", e);
+    }
   }, []);
 
   useEffect(() => {
@@ -49,7 +50,7 @@ const App: React.FC = () => {
     setUserEvaluation(null);
   };
 
-  const scrollTo = (ref: React.RefObject<HTMLDivElement>) => {
+  const scrollTo = (ref: React.RefObject<HTMLDivElement | null>) => {
     ref.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
@@ -63,7 +64,7 @@ const App: React.FC = () => {
       setStep(AppStep.REVIEW);
     } catch (err) {
       console.error(err);
-      alert("Extraction failed. Verify the URL is public.");
+      alert("Extraction failed. Verify the URL is public and valid.");
       setStep(AppStep.INPUT);
     }
   };
@@ -88,8 +89,8 @@ const App: React.FC = () => {
     if (hackathon) {
       try {
         const response: IdeasResponse = await generateHackathonIdeas(hackathon, selectedTrack, extraContext);
-        setIdeas(response.ideas);
-        setInspirationSources(response.inspirationSources);
+        setIdeas(response.ideas || []);
+        setInspirationSources(response.inspirationSources || []);
         setStep(AppStep.RESULTS);
       } catch (err) {
         console.error(err);
@@ -99,7 +100,7 @@ const App: React.FC = () => {
   };
 
   return (
-    <Layout onNewProject={handleReset} onScrollTo={(target) => target === 'how-it-works' && scrollTo(howItWorksRef)}>
+    <Layout onNewProject={handleReset} onScrollTo={(target) => target === 'how-it-works' && setStep(AppStep.INPUT)}>
       <div className="max-w-6xl mx-auto pb-20">
         {step === AppStep.INPUT && (
           <div className="space-y-12 py-12">

@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -14,6 +13,8 @@
             font-family: 'Inter', sans-serif;
             background-color: #0f172a;
             color: #f8fafc;
+            margin: 0;
+            padding: 0;
         }
         ::-webkit-scrollbar {
             width: 8px;
@@ -29,6 +30,10 @@
             background: #64748b;
         }
     </style>
+<script>
+    // Polyfill process.env for environments that don't provide it in the global scope
+    window.process = window.process || { env: {} };
+</script>
 <script type="importmap">
 {
   "imports": {
@@ -42,5 +47,6 @@
 </head>
 <body>
     <div id="root"></div>
+    <!-- The system automatically injects index.tsx as a module -->
 </body>
 </html>
